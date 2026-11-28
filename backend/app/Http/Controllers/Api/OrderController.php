@@ -68,6 +68,9 @@ class OrderController extends Controller
             'is_walkin' => $request->boolean('isWalkin'),
             'special_instructions' => $request->input('specialInstructions'),
             'total_amount' => $totalAmount,
+            // Set explicitly (not left to the column default) so the model —
+            // and the OrderCreated broadcast built from it — carries a status.
+            'status' => 'PLACED',
         ]);
 
         foreach ($items as $line) {
@@ -88,7 +91,7 @@ class OrderController extends Controller
             SafeBroadcast::send(new TableStatusChanged($table));
         }
 
-        $order->load(['items.item.images', 'table']);
+        $order->load(['items.item.images', 'table', 'customer']);
 
         SafeBroadcast::send(new OrderCreated($order));
 
@@ -189,7 +192,7 @@ class OrderController extends Controller
             ]);
         }
 
-        $order->load(['items.item.images', 'table']);
+        $order->load(['items.item.images', 'table', 'customer']);
 
         SafeBroadcast::send(new OrderStatusChanged($order));
 

@@ -14,7 +14,8 @@ const STATUS_STYLES: Record<string, { text: string; dot: string }> = {
 
 const FALLBACK = { text: "text-grill-brown/70 bg-grill-brown/5", dot: "bg-grill-brown/40" };
 
-export default function StatusBadge({ status }: { status: string }) {
+export default function StatusBadge({ status }: { status?: string | null }) {
+  if (!status) return null;
   const style = STATUS_STYLES[status] ?? FALLBACK;
   return (
     <span
